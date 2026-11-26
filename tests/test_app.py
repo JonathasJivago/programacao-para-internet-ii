@@ -112,8 +112,9 @@ def test_atualizar_usuario_email_ja_cadastrado(client, usuario, token):
         "detail": "Email já cadastrado!",
         }
 
-def excluir_usuario(client, usuario):
-    response = client.delete(f'/usuarios/{usuario.id}')
+def excluir_usuario(client, usuario, token):
+    response = client.delete(f'/usuarios/{usuario.id}', 
+                            headers={'Authorization': f'Bearer {token}'})
     data = response.json()
     
     assert response.status_code == HTTPStatus.OK

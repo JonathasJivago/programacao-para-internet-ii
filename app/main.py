@@ -121,18 +121,19 @@ def criar_usuario(usuario: UsuarioSchema, session=Depends(get_session)):
 
 
 @app.delete('/usuarios/{id}', response_model=Mensagem)
-def deletar_usuario(id: int, session: Session = Depends(get_session)):
-    usuario_bd = session.get(Usuario, id)
+def deletar_usuario(id: int, session: Session = Depends(get_session),
+                    current_user: Usuario = Depends(get_current_user)
+                    ):
 
-    if not usuario_bd:
+    if current_user.id != id:
         raise HTTPException(
-            status_code=HTTPStatus.NOT_FOUND, detail='Usuário não encontrado!'
+            status_code=HTTPStatus.FORBIDDEN, detail='Você não tem permissões!!!'
         )
-    else:
-        session.delete(usuario_bd)
-        session.commit()
+
+    session.delete(current_user)
+    session.commit()
         
-        return Mensagem(mensagem="Usuário Excluido!")
+    return Mensagem(mensagem="Usuário Excluido!")
 
 
 @app.post('/token', response_model=Token)
