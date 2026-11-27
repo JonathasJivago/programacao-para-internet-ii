@@ -1,9 +1,11 @@
 from sqlalchemy import select
 
 from app.models import Usuario
+import pytest
 
 
-def test_criar_usuario(session):
+@pytest.mark.asyncio
+async def test_criar_usuario(session):
     usuario = Usuario(nome='Bob', email='bob@email.com', senha='12345')
     session.add(usuario)
 
@@ -11,9 +13,9 @@ def test_criar_usuario(session):
         nome='Clarice', email='clarice@email.com', senha='54321'
     )
     session.add(usuario2)
-    session.commit()
+    await session.commit()
 
-    usuarioBD = session.scalar(
+    usuarioBD = await session.scalar(
         select(Usuario).where(Usuario.nome == 'Clarice')
     )
 
