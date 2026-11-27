@@ -7,3 +7,6 @@ class Settings(BaseSettings):
     )
 
     DATABASE_URL: str
+    ALGORITHM: str
+    SECRET_KEY: str
+    TIME_IN_MINUTES: int
