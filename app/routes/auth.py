@@ -17,11 +17,11 @@ OAuth2Form = Annotated[OAuth2PasswordRequestForm, Depends()]
 
 
 @router.post('/token', response_model=Token)
-def get_token(
+async def get_token(
     formulario: OAuth2Form,
     session: T_Session,
 ):
-    usuario_bd = session.scalar(
+    usuario_bd = await session.scalar(
         select(Usuario).where(Usuario.email == formulario.username)
     )
 

@@ -45,8 +45,8 @@ async def session():
         await conn.run_sync(table_registry.metadata.drop_all)
 
 
-@pytest.fixture
-def usuario(session):
+@pytest_asyncio.fixture
+async def usuario(session):
     senha_em_texto = '12345'
     usuario = Usuario(
         nome='Bob',
@@ -54,8 +54,8 @@ def usuario(session):
         senha=get_password_hash(senha_em_texto),
     )
     session.add(usuario)
-    session.commit()
-    session.refresh(usuario)
+    await session.commit()
+    await session.refresh(usuario)
     usuario.senha_em_texto = senha_em_texto
     return usuario
 
@@ -78,8 +78,8 @@ def lista(session):
     return lista
 
 
-@pytest.fixture
-def token(client, usuario):
+@pytest_asyncio.fixture
+async def token(client, usuario):
     response = client.post(
         '/auth/token',
         data={'username': usuario.email, 'password': usuario.senha_em_texto},
