@@ -9,11 +9,12 @@ from sqlalchemy.orm import Session
 from app.models import Usuario
 from database import get_session
 from schemas import Token
-from security import create_access_token, verify_password
+from security import create_access_token, get_current_user, verify_password
 
 router = APIRouter(prefix='/auth', tags=['Autenticação'])
 T_Session = Annotated[Session, Depends(get_session)]
 OAuth2Form = Annotated[OAuth2PasswordRequestForm, Depends()]
+CurrentUser = Annotated[Usuario, Depends(get_current_user)]
 
 
 @router.post('/token', response_model=Token)
@@ -40,3 +41,10 @@ async def get_token(
     access_token = create_access_token(data={'sub': usuario_bd.email})
 
     return {'access_token': access_token, 'token_type': 'Bearer'}
+
+
+@router.post('/refresh_token', response_model=Token)
+async def refresh_token(usuario: CurrentUser):
+    new_token = create_access_token(data={'sub': usuario.email})
+
+    return {'access_token': new_token, 'token_type': 'Bearer'}

@@ -1,18 +1,13 @@
 import pytest
+import pytest_asyncio
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import StaticPool
 
 from app.main import app
 from app.models import Usuario, table_registry
 from database import get_session
 from security import get_password_hash
-import pytest_asyncio
-from sqlalchemy.ext.asyncio import (
-    create_async_engine,
-    AsyncSession
-)
 
 
 @pytest.fixture
@@ -35,8 +30,8 @@ async def session():
         poolclass=StaticPool,
     )
 
-    async with engine.begin() as conn: 
-        await conn.run_sync(table_registry.metadata.create_all) 
+    async with engine.begin() as conn:
+        await conn.run_sync(table_registry.metadata.create_all)
 
     async with AsyncSession(engine, expire_on_commit=False) as session:
         yield session
@@ -59,6 +54,7 @@ async def usuario(session):
     usuario.senha_em_texto = senha_em_texto
     return usuario
 
+
 @pytest_asyncio.fixture
 async def usuario2(session):
     senha_em_texto = '12345'
@@ -72,6 +68,7 @@ async def usuario2(session):
     await session.refresh(usuario)
     usuario.senha_em_texto = senha_em_texto
     return usuario
+
 
 @pytest.fixture
 def lista(session):

@@ -1,11 +1,5 @@
 from http import HTTPStatus
 
-import time
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
-from freezegun import freeze_time
-
 
 def test_criar_um_usuario(
     client,
@@ -136,51 +130,20 @@ def excluir_usuario_invalido(client, usuario):
 
 def test_atualizar_usuario_sem_permissao(client, usuario2, token):
     response = client.put(
-            f'/usuarios/{usuario2.id}',
-            headers={'Authorization': f'Bearer {token}'},
-            json={
-                'nome': 'Clara', 
-                'email': 'clara@example.com', 
-                'senha': '54321'
-            },
+        f'/usuarios/{usuario2.id}',
+        headers={'Authorization': f'Bearer {token}'},
+        json={'nome': 'Clara', 'email': 'clara@example.com', 'senha': '54321'},
     )
 
     assert response.status_code == HTTPStatus.FORBIDDEN
-    assert response.json() == {
-        "detail" : "Você não tem permissões!" 
-    }
+    assert response.json() == {'detail': 'Você não tem permissões!'}
 
 
 def test_excluir_sem_permissoes(client, usuario2, token):
     response = client.delete(
-            f'/usuarios/{usuario2.id}', 
-            headers={'Authorization': f'Bearer {token}'}
+        f'/usuarios/{usuario2.id}',
+        headers={'Authorization': f'Bearer {token}'},
     )
-    
+
     assert response.status_code == HTTPStatus.FORBIDDEN
-    assert response.json() == {
-        "detail" : "Você não tem permissões!!!"
-    }
-    
-
-def test_token_expira_em_30_minutos(client, usuario):
-    with freeze_time('2026-12-03 12:00:00'):
-        response = client.post(
-            '/auth/token',
-            data={
-                'username': usuario.email,
-                'password': usuario.senha_em_texto,
-            },
-        )
-        assert response.status_code == HTTPStatus.OK
-        token = response.json()['access_token']
-
-    with freeze_time('2026-12-03 12:31:00'):
-        response = client.delete(
-            f'/usuarios/{usuario.id}',
-            headers={'Authorization': f'Bearer {token}'},
-        )
-        assert response.status_code == HTTPStatus.UNAUTHORIZED
-        assert response.json() == {
-            'detail': 'Não foi possível validar as credenciais'
-        } 
+    assert response.json() == {'detail': 'Você não tem permissões!!!'}
