@@ -59,6 +59,19 @@ async def usuario(session):
     usuario.senha_em_texto = senha_em_texto
     return usuario
 
+@pytest_asyncio.fixture
+async def usuario2(session):
+    senha_em_texto = '12345'
+    usuario = Usuario(
+        nome='Clara',
+        email='clara@example.com',
+        senha=get_password_hash(senha_em_texto),
+    )
+    session.add(usuario)
+    await session.commit()
+    await session.refresh(usuario)
+    usuario.senha_em_texto = senha_em_texto
+    return usuario
 
 @pytest.fixture
 def lista(session):
