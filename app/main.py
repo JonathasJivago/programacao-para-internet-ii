@@ -5,6 +5,14 @@ from fastapi import FastAPI, Query
 from app.routes import auth, usuarios
 from schemas import Mensagem
 
+import asyncio
+import sys
+
+if sys.platform == 'win32':
+    asyncio.set_event_loop_policy(
+        asyncio.WindowsSelectorEventLoopPolicy()
+    )
+
 app = FastAPI()
 
 app.include_router(usuarios.router)
