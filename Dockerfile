@@ -10,4 +10,4 @@ COPY . .
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 3000
-CMD ["uvicorn", "--host", "0.0.0.0", "--port", "3000", "app.main:app"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn --host 0.0.0.0 --port 3000 app.main:app"]

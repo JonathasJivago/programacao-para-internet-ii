@@ -9,6 +9,10 @@ services:
       POSTGRES_PASSWORD: senha_banco
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nome_usuario", "-d", "nome_banco"]
+      interval: 2s
+      retries: 15
 
   minha_api:
     image: minha_api
@@ -16,7 +20,8 @@ services:
     ports:
       - "8000:3000"
     depends_on:
-      - meu_banco
+      meu_banco:
+        condition: service_healthy
     env_file:
       - .env
     environment:
